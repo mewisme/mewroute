@@ -1,6 +1,6 @@
 services:
   mewroute:
-    image: ghcr.io/mewisme/mewroute:0.0.6
+    image: ghcr.io/mewisme/mewroute:0.0.8
     ports:
       - "8080:8080"
     volumes:
