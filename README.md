@@ -58,7 +58,7 @@ cd mewroute
 docker compose up -d
 ```
 
-Pulls `ghcr.io/mewisme/mewroute:0.0.8`. Open [http://localhost:8080/app/](http://localhost:8080/app/) for the demo SPA, or [http://localhost:8080/scripts/hello](http://localhost:8080/scripts/hello) for a rewrite example.
+Pulls `ghcr.io/mewisme/mewroute:latest`. Open [http://localhost:8080/app/](http://localhost:8080/app/) for the demo SPA, or [http://localhost:8080/scripts/hello](http://localhost:8080/scripts/hello) for a rewrite example.
 
 Mount your own content by replacing the `./data` volume in `docker-compose.yml`:
 
