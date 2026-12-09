@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { build, resolveDataDir, WORKER_DIR } from "./build.js";
 
 const wrangler = (args: string[], capture = false): string =>
@@ -11,11 +13,22 @@ const wrangler = (args: string[], capture = false): string =>
 
 const configOnly = process.argv.includes("--config-only");
 // Deploying overwrites the live manifest: never fall back silently to the sample ../data.
-if (!process.argv.includes("--data") && !process.env.MEWROUTE_DATA && !process.argv.includes("--sample")) {
-  console.error("set MEWROUTE_DATA (or --data <path>) to deploy; pass --sample to deploy the bundled sample data");
+// Default source is the git-ignored ../localdata/data; --data / MEWROUTE_DATA override it.
+const args = process.argv.slice(2);
+const localData = path.resolve(WORKER_DIR, "../localdata/data");
+let dataDir = "";
+if (args.includes("--sample")) {
+  dataDir = path.resolve(WORKER_DIR, "../data");
+} else if (args.includes("--data") || process.env.MEWROUTE_DATA) {
+  dataDir = resolveDataDir(args);
+} else if (existsSync(localData)) {
+  dataDir = localData;
+} else {
+  console.error("no data dir: create ../localdata/data, set MEWROUTE_DATA / --data <path>, or pass --sample");
   process.exit(1);
 }
-const m = await build(resolveDataDir(process.argv.slice(2)), WORKER_DIR);
+console.log(`deploying data from ${dataDir}`);
+const m = await build(dataDir, WORKER_DIR);
 const putManifest = () =>
   wrangler(["kv", "key", "put", "manifest", "--path=.mewroute/manifest.json", "--binding=MANIFEST", "--remote"]);
 

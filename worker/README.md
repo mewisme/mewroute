@@ -31,6 +31,6 @@ One-time: `pnpm exec wrangler kv namespace create MANIFEST`, then put the return
 
 ## Notes
 
-- `deploy` / `sync-config` refuse to run without `MEWROUTE_DATA` or `--data` (pass `--sample` to deploy the bundled `../data` on purpose); otherwise sample data would overwrite the live manifest and assets.
+- `deploy` / `sync-config` read `--data <path>` > `MEWROUTE_DATA` > the git-ignored `../localdata/data`, and refuse to run if none exists (pass `--sample` to deploy the bundled `../data` on purpose); otherwise sample data would overwrite the live manifest and assets.
 - `pnpm install` needs `allowBuilds` for `esbuild` and `workerd` (set in `pnpm-workspace.yaml`).
 - Tests: `pnpm test` (vitest; parity cases ported from the Go resolver/params/handler tests).
