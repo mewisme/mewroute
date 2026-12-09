@@ -27,6 +27,8 @@ export interface RouteDef {
   type: "rewrite" | "redirect" | "file";
   status?: number;
   download?: boolean;
+  description?: string;
+  hidden?: boolean;
   params?: Record<string, { allow?: string[] }>;
 }
 

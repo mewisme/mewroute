@@ -41,6 +41,14 @@ function parseRoute(raw: unknown, where: string): RouteDef {
     if (!Number.isInteger(r.status)) throw new Error(`${where}: status must be an integer`);
     route.status = r.status as number;
   }
+  if (r.description != null) {
+    if (typeof r.description !== "string") throw new Error(`${where}: description must be a string`);
+    route.description = r.description.trim();
+  }
+  if (r.hidden != null) {
+    if (typeof r.hidden !== "boolean") throw new Error(`${where}: hidden must be a boolean`);
+    route.hidden = r.hidden;
+  }
   if (r.download != null) {
     if (typeof r.download !== "boolean") throw new Error(`${where}: download must be a boolean`);
     route.download = r.download;

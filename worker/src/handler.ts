@@ -1,3 +1,4 @@
+import { docsPage } from "./docs.js";
 import { listingPage } from "./html.js";
 import { contentType } from "./mime.js";
 import { resolve, type Decision, type Manifest, type Table } from "./resolve.js";
@@ -125,6 +126,8 @@ export async function handleRequest(
     case "listing":
       return page(listingPage(m, d.dir), d.headers, head);
     default:
+      // Nothing else claims "/": show the generated docs index.
+      if (path === "/") return page(docsPage(m, url.origin), {}, head);
       return text("404 page not found\n", 404, {}, head);
   }
 }

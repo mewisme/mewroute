@@ -186,6 +186,8 @@ Place `.routes.yml` in any directory under `ROOT_DIR`, including the content roo
 | `routes[].type` | `rewrite`, `redirect`, or `file` |
 | `routes[].status` | Redirect only: `301`, `302`, `307`, `308` |
 | `routes[].download` | File only: set `Content-Disposition: attachment` |
+| `routes[].description` | Optional text shown on the Worker docs index (`/`); ignored by routing |
+| `routes[].hidden` | `true` hides the route from the Worker docs index; routing is unaffected |
 | `dist.path` | Directory to serve (relative path) |
 | `dist.fallback` | SPA fallback file when no asset matches |
 | `listing` | `true` / `false` (default: `false`) |

@@ -36,6 +36,10 @@ type RouteDef struct {
 	Type     RouteType            `yaml:"type"`
 	Status   int                  `yaml:"status"`
 	Download bool                 `yaml:"download"`
+	// Description is documentation only (shown on the Worker docs index); the Go server ignores it.
+	Description string `yaml:"description"`
+	// Hidden hides the route from the Worker docs index; routing is unaffected.
+	Hidden bool `yaml:"hidden"`
 	Params   map[string]ParamRule `yaml:"params"`
 }
 
