@@ -68,5 +68,7 @@ describe("docs", () => {
     expect(html).toContain("irm https://get.example/wrec | iex");
     expect(html).toContain("curl -fsSL https://get.example/tool.sh | sh");
     expect(html).toContain("&lt;b&gt;");
+    expect(html).toContain('href="https://github.com/mewisme/mewroute"');
+    expect(html).toContain('id="theme"');
   });
 });

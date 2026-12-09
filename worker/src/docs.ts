@@ -73,11 +73,21 @@ export function buildDocs(m: Manifest): DocEntry[] {
   );
 }
 
+const REPO_URL = "https://github.com/mewisme/mewroute";
+
+const DARK = "color-scheme:dark;--fg:#e6edf3;--muted:#9198a1;--line:#30363d;--bg:#0d1117;--code:#161b22;--link:#4493f8";
+
 const STYLE = `
-:root{color-scheme:light dark;--fg:#1f2328;--muted:#59636e;--line:#d8dee4;--bg:#fff;--code:#f6f8fa;--link:#0969da}
-@media(prefers-color-scheme:dark){:root{--fg:#e6edf3;--muted:#9198a1;--line:#30363d;--bg:#0d1117;--code:#161b22;--link:#4493f8}}
+:root{color-scheme:light;--fg:#1f2328;--muted:#59636e;--line:#d8dee4;--bg:#fff;--code:#f6f8fa;--link:#0969da}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){${DARK}}}
+:root[data-theme=dark]{${DARK}}
 body{font-family:system-ui,-apple-system,sans-serif;line-height:1.5;max-width:44rem;margin:0 auto;padding:2.5rem 1rem;color:var(--fg);background:var(--bg)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
 h1{font-size:1.5rem;margin:0 0 .25rem}
+.btn{border:1px solid var(--line);border-radius:6px;padding:.35rem .75rem;font-size:.85rem;color:var(--fg)}
+.btn:hover{border-color:var(--muted);text-decoration:none}
+button.btn{background:none;font:inherit;font-size:.85rem;cursor:pointer}
+.actions{display:flex;gap:.5rem;flex:none}
 h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:2rem 0 .75rem}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 .sub{color:var(--muted);margin:0}
@@ -91,13 +101,22 @@ ul{list-style:none;padding:0;margin:0}li{padding:.35rem 0;border-bottom:1px soli
 li .desc{display:inline;margin-left:.5rem}
 `;
 
+// Theme: auto (follow OS) -> light -> dark, saved in localStorage. The early script avoids a flash.
+const THEME_EARLY = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+const THEME_TOGGLE = `(function(){var b=document.getElementById("theme"),r=document.documentElement,o=["auto","light","dark"];
+function cur(){var t=r.dataset.theme;return t==="light"||t==="dark"?t:"auto"}
+function show(){b.textContent="Theme: "+cur()}
+b.addEventListener("click",function(){var n=o[(o.indexOf(cur())+1)%3];
+if(n==="auto"){delete r.dataset.theme}else{r.dataset.theme=n}
+try{n==="auto"?localStorage.removeItem("theme"):localStorage.setItem("theme",n)}catch(e){}show()});show()})();`;
+
 export function docsPage(m: Manifest, origin: string): string {
   const entries = buildDocs(m);
   const installers = entries.filter((e) => e.windows || e.posix);
   const links = entries.filter((e) => !e.windows && !e.posix && e.link);
   const row = (tag: string, c: string) =>
     `<div class="row"><span class="tag">${tag}</span><code>${escapeHtml(c)}</code></div>`;
-  let body = `<h1>${escapeHtml(new URL(origin).host)}</h1><p class="sub">One-line installers</p>`;
+  let body = `<header><div><h1>${escapeHtml(new URL(origin).host)}</h1><p class="sub">One-line installers</p></div><div class="actions"><button class="btn" id="theme" type="button" title="Switch theme">Theme: auto</button><a class="btn" href="${REPO_URL}" target="_blank" rel="noopener">mewroute on GitHub &rarr;</a></div></header>`;
   if (installers.length > 0) body += "<h2>Install</h2>";
   for (const e of installers) {
     body += `<div class="card"><div class="name">${escapeHtml(e.name)}</div>`;
@@ -117,7 +136,7 @@ export function docsPage(m: Manifest, origin: string): string {
   }
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(new URL(origin).host)}</title><style>${STYLE}</style></head>
-<body>${body}</body></html>
+<title>${escapeHtml(new URL(origin).host)}</title><style>${STYLE}</style><script>${THEME_EARLY}</script></head>
+<body>${body}<script>${THEME_TOGGLE}</script></body></html>
 `;
 }
